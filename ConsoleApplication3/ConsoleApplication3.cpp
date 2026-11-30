@@ -1,58 +1,53 @@
-#define _CRT_SECURE_NO_WARNINGS // чтобы программа не ругалась на старый способ ввода цифр
-#include <stdio.h>   // нужно для вывода текста на экран и чтения ответов игрока
-#include <stdbool.h> // нужно, чтобы компьютер понимал слова «да» (true) и «нет» (false)
-#include <locale.h>  // чтобы в черном окне консоли нормально писались русские буквы
-#include <stdlib.h>  // нужно для команды очистки экрана
+#define _CRT_SECURE_NO_WARNINGS
+#include <stdio.h>
+#include <stdbool.h>
+#include <locale.h>
+#include <stdlib.h>
 
-#define SIZE 9 // размер нашего поля (9 на 9 клеток)
-char array1[SIZE][SIZE]; // тайное поле: тут стоят корабли (второй игрок его не видит)
-char array2[SIZE][SIZE]; // поле для стрельбы: его видит второй игрок
+#define SIZE 9
+char array1[SIZE][SIZE];
+char array2[SIZE][SIZE];
 
-// это как карточка-анкета для одного корабля, чтобы хранить всё о нём в одном месте
 struct Ship {
-    int length;        // сколько клеток занимает корабль (длина)
-    int row;           // с какой строки он начинается
-    int col;           // с какого столбца он начинается
-    bool isHorizontal; // как он лежит: ровно (горизонтально) или сверху вниз (вертикально)
+    int length;
+    int row;
+    int col;
+    bool isHorizontal;
 };
 
-// эта штука берёт карточку корабля и рисует его значками '#' на тайном поле
 void drawShip(struct Ship s) {
-    for (int i = 0; i < s.length; i++) { // повторяем столько раз, какая длина у корабля
+    for (int i = 0; i < s.length; i++) {
         if (s.isHorizontal)
-            array1[s.row][s.col + i] = '#'; // если лежит ровно — рисуем палубы вправо
+            array1[s.row][s.col + i] = '#';
         else
-            array1[s.row + i][s.col] = '#'; // если стоит — рисуем палубы вниз
+            array1[s.row + i][s.col] = '#';
     }
 }
 
 int main() {
-    setlocale(LC_ALL, "Russian"); // включаем русский язык
-    struct Ship ships; // заводим место под 3 корабля
-    int direction;        // сюда запишем выбор: 1 или 2 (как повернуть корабль)
-    int vsego_palub = 0;  // тут будем считать, сколько всего клеток занимают все корабли
+    setlocale(LC_ALL, "Russian");
+    struct Ship ships[3];
+    int direction;
+    int vsego_palub = 0;
 
     printf("ИГРОК 1: Расставьте корабли (Игрок 2 не смотрит!)\n\n");
 
-    // спрашиваем у первого игрока данные для всех 3 кораблей по очереди
     for (int i = 0; i < 3; i++) {
         printf("Длина корабля: ");
-        scanf("%d", &ships[i].length); // запоминаем длину
+        scanf("%d", &ships[i].length);
         printf("Строка: ");
-        scanf("%d", &ships[i].row);    // запоминаем строку
+        scanf("%d", &ships[i].row);
         printf("Столбец: ");
-        scanf("%d", &ships[i].col);    // запоминаем столбец
+        scanf("%d", &ships[i].col);
         printf("Горизонтально? (1 - да, 2 - нет): ");
-        scanf("%d", &direction);       // запоминаем, как повернуть
+        scanf("%d", &direction);
 
-        // люди считают с 1, а компьютер с 0 — поэтому уменьшаем числа на единицу, чтобы не было путаницы
         ships[i].row--;
         ships[i].col--;
-        ships[i].isHorizontal = (direction == 1); // если игрок нажал 1, запоминаем «да»
-        vsego_palub += ships[i].length; // плюсуем длину корабля в общую копилку палуб
+        ships[i].isHorizontal = (direction == 1);
+        vsego_palub += ships[i].length;
     }
 
-    // заливаем оба поля точками — это будет наша «вода»
     for (int i = 0; i < SIZE; i++) {
         for (int j = 0; j < SIZE; j++) {
             array1[i][j] = '.';
@@ -60,55 +55,48 @@ int main() {
         }
     }
 
-    // переносим все 3 придуманных корабля на тайное поле
     for (int i = 0; i < 3; i++) {
         drawShip(ships[i]);
     }
 
-    system("cls"); // стираем всё с экрана, чтобы второй игрок не подсмотрел, где корабли
+    system("cls");
     printf("ИГРОК 2: Пора стрелять!\n\n");
 
-    int stroka, stolbec; // сюда запишем, куда игрок решил выстрелить
-    int popadaniya = 0;  // счётчик, сколько раз игрок уже попал
+    int stroka, stolbec;
+    int popadaniya = 0;
 
-    // игра крутится по кругу, пока не будут подбиты вообще все палубы
     while (popadaniya < vsego_palub) {
-        // рисуем красивую рамочку и цифры сверху, чтобы удобно было целиться
         printf(" ВАШИ ВЫСТРЕЛЫ:\n");
         printf(" 1 2 3 4 5 6 7 8 9\n");
         printf(" ------------------\n");
 
-        // показываем на экране поле, куда второй игрок уже стрелял
         for (int i = 0; i < SIZE; i++) {
-            printf("%d |", i + 1); // пишем номер строки сбоку
+            printf("%d |", i + 1);
             for (int j = 0; j < SIZE; j++) {
-                printf("%c ", array2[i][j]); // рисуем саму клетку (воду, промах или попадание)
+                printf("%c ", array2[i][j]);
             }
             printf("|\n");
         }
 
-        // просим второго игрока назвать цель
         printf("\nКуда стреляем? Строка и столбец: ");
         scanf("%d %d", &stroka, &stolbec);
-        stroka--;  // снова отнимаем единицу, чтобы компьютер понял наши координаты
+        stroka--;
         stolbec--;
 
-        system("cls"); // чистим экран перед тем, как написать «Попал» или «Мимо»
+        system("cls");
 
-        // подглядываем в тайное поле: есть ли там кусок корабля?
-        if (array1[stroka][stolbec] == '#') { // если там стоит '#' — ура, попали!
+        if (array1[stroka][stolbec] == '#') {
             printf("ПОПАЛ!\n\n");
-            array1[stroka][stolbec] = 'X'; // зачёркиваем палубу на тайном поле, чтобы не засчитать её дважды
-            array2[stroka][stolbec] = 'X'; // ставим крестик на поле второго игрока
-            popadaniya++;                  // прибавляем +1 к победным очкам
+            array1[stroka][stolbec] = 'X';
+            array2[stroka][stolbec] = 'X';
+            popadaniya++;
         }
-        else { // если там пусто
+        else {
             printf("МИМО!\n\n");
-            array2[stroka][stolbec] = '*'; // ставим звёздочку, чтобы было видно, что сюда уже стреляли
+            array2[stroka][stolbec] = '*';
         }
     }
 
-    printf("Все корабли потоплены! Победа!\n"); // когда все палубы подбиты, цикл заканчивается и пишется это
-    return 0; // выходим из программы
+    printf("Все корабли потоплены! Победа!\n");
+    return 0;
 }
-
