@@ -4,7 +4,7 @@
 #include <locale.h>
 #include <stdlib.h>
 
-#define SIZE 9
+const int SIZE = 9;
 char array1[SIZE][SIZE];
 char array2[SIZE][SIZE];
 
