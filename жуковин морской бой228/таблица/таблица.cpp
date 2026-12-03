@@ -1,10 +1,10 @@
-﻿#include <iostream>
+﻿﻿#include <iostream>
 #include <cstdlib>
 #include <ctime>
 using namespace std;
-char korabli[20][20] ; // размер масива (для кораблей)(её не видет пользователь)
+char korabli[20][20]; // размер масива (для кораблей)(её не видет пользователь)
 char player_screen[20][20]; // размер масива(пользовательский экран)(её видит пользователь)
-int main()      
+int main()
 {
     int i, j, c, r;
     char answer;
@@ -48,7 +48,7 @@ int main()
         {
             cout << "vne - poly\n"; // если нет - выводит смс
         }
-        
+
         if (r < 0 || r > 19 || c < 0 || c > 19) // проверят стоит ли там корабль 
         {
             cout << "ne-a\n"; // если нету - выводит нет
