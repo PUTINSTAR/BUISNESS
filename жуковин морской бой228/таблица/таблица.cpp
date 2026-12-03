@@ -159,7 +159,7 @@ int main()
             for (i = 0; i < 20; i++)
             {
                 for (j = 0; j < 20; j++)
-                    cout << player_screen_1[z][v] << ' ';
+                    cout << player_screen_1[i][j] << ' ';
                 cout << '\n';
             }
             if (hits_1 == points_1) // сравнивает число попадений с кораблями 
