@@ -5,8 +5,6 @@
 #include <stdlib.h>
 
 const int SIZE = 9;
-char array1[SIZE][SIZE];
-char array2[SIZE][SIZE];
 
 struct Ship {
     int length;
@@ -15,88 +13,228 @@ struct Ship {
     bool isHorizontal;
 };
 
-void drawShip(struct Ship s) {
+bool proverka(struct Ship s) {
+    int r = s.row;
+    int c = s.col;
+    for (int i = 0; i < s.length; i++) {
+        if (s.isHorizontal) c = s.col + i;
+        else r = s.row + i;
+        if (r < 0) return false;
+        if (r >= SIZE) return false;
+        if (c < 0) return false;
+        if (c >= SIZE) return false;
+    }
+    return true;
+}
+
+void drawShip(char array[SIZE][SIZE], struct Ship s) {
     for (int i = 0; i < s.length; i++) {
         if (s.isHorizontal)
-            array1[s.row][s.col + i] = '#';
+            array[s.row][s.col + i] = '#';
         else
-            array1[s.row + i][s.col] = '#';
+            array[s.row + i][s.col] = '#';
     }
 }
 
 int main() {
     setlocale(LC_ALL, "Russian");
-    struct Ship ships[3];
+
+    char array1[SIZE][SIZE];
+    char array2[SIZE][SIZE];
+    struct Ship ships1[3];
+    int vsego_palub1 = 0;
+    int popadaniya1 = 0;
+
+    char array3[SIZE][SIZE];
+    char array4[SIZE][SIZE];
+    struct Ship ships2[3];
+    int vsego_palub2 = 0;
+    int popadaniya2 = 0;
+
     int direction;
-    int vsego_palub = 0;
-
-    printf("ИГРОК 1: Расставьте корабли (Игрок 2 не смотрит!)\n\n");
-
-    for (int i = 0; i < 3; i++) {
-        printf("Длина корабля: ");
-        scanf("%d", &ships[i].length);
-        printf("Строка: ");
-        scanf("%d", &ships[i].row);
-        printf("Столбец: ");
-        scanf("%d", &ships[i].col);
-        printf("Горизонтально? (1 - да, 2 - нет): ");
-        scanf("%d", &direction);
-
-        ships[i].row--;
-        ships[i].col--;
-        ships[i].isHorizontal = (direction == 1);
-        vsego_palub += ships[i].length;
-    }
+    char bukva;
 
     for (int i = 0; i < SIZE; i++) {
         for (int j = 0; j < SIZE; j++) {
             array1[i][j] = '.';
             array2[i][j] = '.';
+            array3[i][j] = '.';
+            array4[i][j] = '.';
         }
     }
 
+    printf("ИГРОК 1: Расставьте корабли (Игрок 2 не смотрит!)\n\n");
     for (int i = 0; i < 3; i++) {
-        drawShip(ships[i]);
-    }
+        printf("Длина корабля: ");
+        scanf("%d", &ships1[i].length);
+        printf("Столбец (буква a-i): ");
+        scanf(" %c", &bukva);
+        printf("Строка (цифра 1-9): ");
+        scanf("%d", &ships1[i].row);
+        printf("Горизонтально? (1 - да, 2 - нет): ");
+        scanf("%d", &direction);
 
-    system("cls");
-    printf("ИГРОК 2: Пора стрелять!\n\n");
+        if (bukva >= 'A' && bukva <= 'I') bukva = bukva + 32;
+        ships1[i].row--;
+        ships1[i].col = bukva - 'a';
+        ships1[i].isHorizontal = (direction == 1);
 
-    int stroka, stolbec;
-    int popadaniya = 0;
+        if (!proverka(ships1[i])) {
+            printf("\nОшибка! Корабль вышел за границу поля. Попробуйте снова.\n\n");
+            i--;
+            continue;
+        }
 
-    while (popadaniya < vsego_palub) {
-        printf(" ВАШИ ВЫСТРЕЛЫ:\n");
-        printf(" 1 2 3 4 5 6 7 8 9\n");
-        printf(" ------------------\n");
+        vsego_palub1 += ships1[i].length;
+        drawShip(array1, ships1[i]);
 
-        for (int i = 0; i < SIZE; i++) {
-            printf("%d |", i + 1);
-            for (int j = 0; j < SIZE; j++) {
-                printf("%c ", array2[i][j]);
+        printf("\n    a b c d e f g h i\n");
+        for (int r = 0; r < SIZE; r++) {
+            printf("%d | ", r + 1);
+            for (int c = 0; c < SIZE; c++) {
+                printf("%c ", array1[r][c]);
             }
             printf("|\n");
         }
+        printf("\n");
+    }
+    system("pause");
+    system("cls");
 
-        printf("\nКуда стреляем? Строка и столбец: ");
-        scanf("%d %d", &stroka, &stolbec);
-        stroka--;
-        stolbec--;
+    printf("ИГРОК 2: Расставьте корабли (Игрок 1 не смотрит!)\n\n");
+    for (int i = 0; i < 3; i++) {
+        printf("Длина корабля: ");
+        scanf("%d", &ships2[i].length);
+        printf("Столбец (буква a-i): ");
+        scanf(" %c", &bukva);
+        printf("Строка (цифра 1-9): ");
+        scanf("%d", &ships2[i].row);
+        printf("Горизонтально? (1 - да, 2 - нет): ");
+        scanf("%d", &direction);
 
-        system("cls");
+        if (bukva >= 'A' && bukva <= 'I') bukva = bukva + 32;
+        ships2[i].row--;
+        ships2[i].col = bukva - 'a';
+        ships2[i].isHorizontal = (direction == 1);
 
-        if (array1[stroka][stolbec] == '#') {
-            printf("ПОПАЛ!\n\n");
-            array1[stroka][stolbec] = 'X';
-            array2[stroka][stolbec] = 'X';
-            popadaniya++;
+        if (!proverka(ships2[i])) {
+            printf("\nОшибка! Корабль вышел за границу поля. Попробуйте снова.\n\n");
+            i--;
+            continue;
+        }
+
+        vsego_palub2 += ships2[i].length;
+        drawShip(array3, ships2[i]);
+
+        printf("\n    a b c d e f g h i\n");
+        for (int r = 0; r < SIZE; r++) {
+            printf("%d | ", r + 1);
+            for (int c = 0; c < SIZE; c++) {
+                printf("%c ", array3[r][c]);
+            }
+            printf("|\n");
+        }
+        printf("\n");
+    }
+    system("pause");
+    system("cls");
+
+    int stroka, stolbec;
+    int hod = 1;
+
+    while (popadaniya1 < vsego_palub2 && popadaniya2 < vsego_palub1) {
+        if (hod == 1) {
+            printf("ХОД ИГРОКА 1! ВАШИ ВЫСТРЕЛЫ (X - попал, 0 - мимо):\n");
+            printf("    a b c d e f g h i\n");
+            printf("  -------------------\n");
+            for (int i = 0; i < SIZE; i++) {
+                printf("%d | ", i + 1);
+                for (int j = 0; j < SIZE; j++) {
+                    printf("%c ", array2[i][j]);
+                }
+                printf("|\n");
+            }
+
+            printf("\nКуда стреляем? (например a1): ");
+            scanf(" %c%d", &bukva, &stroka);
+            if (bukva >= 'A' && bukva <= 'I') bukva = bukva + 32;
+            stroka--;
+            stolbec = bukva - 'a';
+
+            system("cls");
+
+            if (stroka < 0 || stroka >= SIZE || stolbec < 0 || stolbec >= SIZE) {
+                printf("МИМО ПОЛЯ! Попробуйте еще раз.\n\n");
+                continue;
+            }
+
+            if (array2[stroka][stolbec] == 'X' || array2[stroka][stolbec] == '0') {
+                printf("Вы уже стреляли в эту клетку! Выберите другую.\n\n");
+                continue;
+            }
+
+            if (array3[stroka][stolbec] == '#') {
+                printf("ИГРОК 1: ПОПАЛ! Стреляйте еще раз.\n\n");
+                array3[stroka][stolbec] = 'X';
+                array2[stroka][stolbec] = 'X';
+                popadaniya1++;
+            }
+            else {
+                printf("ИГРОК 1: МИМО! Переход хода к Игроку 2.\n\n");
+                array2[stroka][stolbec] = '0';
+                hod = 2;
+            }
         }
         else {
-            printf("МИМО!\n\n");
-            array2[stroka][stolbec] = '*';
+            printf("ХОД ИГРОКА 2! ВАШИ ВЫСТРЕЛЫ (X - попал, 0 - мимо):\n");
+            printf("    a b c d e f g h i\n");
+            printf("  -------------------\n");
+            for (int i = 0; i < SIZE; i++) {
+                printf("%d | ", i + 1);
+                for (int j = 0; j < SIZE; j++) {
+                    printf("%c ", array4[i][j]);
+                }
+                printf("|\n");
+            }
+
+            printf("\nКуда стреляем? (например a1): ");
+            scanf(" %c%d", &bukva, &stroka);
+            if (bukva >= 'A' && bukva <= 'I') bukva = bukva + 32;
+            stroka--;
+            stolbec = bukva - 'a';
+
+            system("cls");
+
+            if (stroka < 0 || stroka >= SIZE || stolbec < 0 || stolbec >= SIZE) {
+                printf("МИМО ПОЛЯ! Попробуйте еще раз.\n\n");
+                continue;
+            }
+
+            if (array4[stroka][stolbec] == 'X' || array4[stroka][stolbec] == '0') {
+                printf("Вы уже стреляли в эту клетку! Выберите другую.\n\n");
+                continue;
+            }
+
+            if (array1[stroka][stolbec] == '#') {
+                printf("ИГРОК 2: ПОПАЛ! Стреляйте еще раз.\n\n");
+                array1[stroka][stolbec] = 'X';
+                array4[stroka][stolbec] = 'X';
+                popadaniya2++;
+            }
+            else {
+                printf("ИГРОК 2: МИМО! Переход хода к Игроку 1.\n\n");
+                array4[stroka][stolbec] = '0';
+                hod = 1;
+            }
         }
     }
 
-    printf("Все корабли потоплены! Победа!\n");
+    if (popadaniya1 == vsego_palub2) {
+        printf("Победил ИГРОК 1!\n");
+    }
+    else {
+        printf("Победил ИГРОК 2!\n");
+    }
+
     return 0;
 }
