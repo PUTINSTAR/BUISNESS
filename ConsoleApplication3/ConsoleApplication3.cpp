@@ -1,10 +1,10 @@
 #define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 #include <stdbool.h>
-#include <locale.h>
 #include <stdlib.h>
+#include <windows.h>
 
-const int SIZE = 9; // размер игрового поля 9x9
+#define FIELD_SIZE 9 // размер игрового поля 9x9
 
 // Структура, описывающая один корабль
 struct Ship {
@@ -14,6 +14,18 @@ struct Ship {
     bool isHorizontal; // направление: true - горизонтально, false - вертикально
 };
 
+// Функция перевода русской буквы (а-и / А-И) в индекс столбца (0..8)
+int getColIndex(char c) {
+    const char* lower = "абвгдежзи";
+    const char* upper = "АБВГДЕЖЗИ";
+    for (int i = 0; i < FIELD_SIZE; i++) {
+        if (c == lower[i] || c == upper[i]) {
+            return i;
+        }
+    }
+    return -1; // если введена неверная буква
+}
+
 // Функция проверки: не выходит ли корабль за границы поля 9x9
 bool proverka(struct Ship s) {
     int r = s.row;
@@ -21,37 +33,35 @@ bool proverka(struct Ship s) {
     for (int i = 0; i < s.length; i++) {
         if (s.isHorizontal) c = s.col + i;
         else r = s.row + i;
-        if (r < 0) return false;
-        if (r >= SIZE) return false;
-        if (c < 0) return false;
-        if (c >= SIZE) return false;
+
+        if (r < 0 || r >= FIELD_SIZE || c < 0 || c >= FIELD_SIZE) return false;
     }
     return true;
 }
 
 // Функция отрисовки корабля на игровом поле (ставит символы '#')
-void drawShip(char array[SIZE][SIZE], struct Ship s) {
+void drawShip(char array[FIELD_SIZE][FIELD_SIZE], struct Ship s) {
     for (int i = 0; i < s.length; i++) {
-        if (s.isHorizontal)
-            array[s.row][s.col + i] = '#';
-        else
-            array[s.row + i][s.col] = '#';
+        if (s.isHorizontal) array[s.row][s.col + i] = '#';
+        else array[s.row + i][s.col] = '#';
     }
 }
 
 int main() {
-    setlocale(LC_ALL, "Russian");
+    // Настройка кодировки Windows-1251 для корректного ввода и вывода русских букв
+    SetConsoleCP(1251);
+    SetConsoleOutputCP(1251);
 
     // Поля и переменные Игрока 1
-    char array1[SIZE][SIZE];
-    char array2[SIZE][SIZE];
+    char array1[FIELD_SIZE][FIELD_SIZE];
+    char array2[FIELD_SIZE][FIELD_SIZE];
     struct Ship ships1[3];
     int vsego_palub1 = 0;
     int popadaniya1 = 0;
 
     // Поля и переменные Игрока 2
-    char array3[SIZE][SIZE];
-    char array4[SIZE][SIZE];
+    char array3[FIELD_SIZE][FIELD_SIZE];
+    char array4[FIELD_SIZE][FIELD_SIZE];
     struct Ship ships2[3];
     int vsego_palub2 = 0;
     int popadaniya2 = 0;
@@ -60,8 +70,8 @@ int main() {
     char bukva;
 
     // Заполняем все 4 игровых поля точками (пустая вода)
-    for (int i = 0; i < SIZE; i++) {
-        for (int j = 0; j < SIZE; j++) {
+    for (int i = 0; i < FIELD_SIZE; i++) {
+        for (int j = 0; j < FIELD_SIZE; j++) {
             array1[i][j] = '.';
             array2[i][j] = '.';
             array3[i][j] = '.';
@@ -74,20 +84,19 @@ int main() {
     for (int i = 0; i < 3; i++) {
         printf("Длина корабля: ");
         scanf("%d", &ships1[i].length);
-        printf("Столбец (буква a-i): ");
+        printf("Столбец (буква а-и): ");
         scanf(" %c", &bukva);
         printf("Строка (цифра 1-9): ");
         scanf("%d", &ships1[i].row);
         printf("Горизонтально? (1 - да, 2 - нет): ");
         scanf("%d", &direction);
 
-        if (bukva >= 'A' && bukva <= 'I') bukva = bukva + 32;
         ships1[i].row--;
-        ships1[i].col = bukva - 'a';
+        ships1[i].col = getColIndex(bukva);
         ships1[i].isHorizontal = (direction == 1);
 
         if (!proverka(ships1[i])) {
-            printf("\nОшибка! Корабль вышел за границу поля. Попробуйте снова.\n\n");
+            printf("\nОшибка! Неверные координаты или корабль вышел за границу поля. Попробуйте снова.\n\n");
             i--;
             continue;
         }
@@ -95,16 +104,17 @@ int main() {
         vsego_palub1 += ships1[i].length;
         drawShip(array1, ships1[i]);
 
-        printf("\n    a b c d e f g h i\n");
-        for (int r = 0; r < SIZE; r++) {
+        printf("\n    а б в г д е ж з и\n");
+        for (int r = 0; r < FIELD_SIZE; r++) {
             printf("%d | ", r + 1);
-            for (int c = 0; c < SIZE; c++) {
+            for (int c = 0; c < FIELD_SIZE; c++) {
                 printf("%c ", array1[r][c]);
             }
             printf("|\n");
         }
         printf("\n");
     }
+
     system("pause");
     system("cls");
 
@@ -113,20 +123,19 @@ int main() {
     for (int i = 0; i < 3; i++) {
         printf("Длина корабля: ");
         scanf("%d", &ships2[i].length);
-        printf("Столбец (буква a-i): ");
+        printf("Столбец (буква а-и): ");
         scanf(" %c", &bukva);
         printf("Строка (цифра 1-9): ");
         scanf("%d", &ships2[i].row);
         printf("Горизонтально? (1 - да, 2 - нет): ");
         scanf("%d", &direction);
 
-        if (bukva >= 'A' && bukva <= 'I') bukva = bukva + 32;
         ships2[i].row--;
-        ships2[i].col = bukva - 'a';
+        ships2[i].col = getColIndex(bukva);
         ships2[i].isHorizontal = (direction == 1);
 
         if (!proverka(ships2[i])) {
-            printf("\nОшибка! Корабль вышел за границу поля. Попробуйте снова.\n\n");
+            printf("\nОшибка! Неверные координаты или корабль вышел за границу поля. Попробуйте снова.\n\n");
             i--;
             continue;
         }
@@ -134,16 +143,17 @@ int main() {
         vsego_palub2 += ships2[i].length;
         drawShip(array3, ships2[i]);
 
-        printf("\n    a b c d e f g h i\n");
-        for (int r = 0; r < SIZE; r++) {
+        printf("\n    а б в г д е ж з и\n");
+        for (int r = 0; r < FIELD_SIZE; r++) {
             printf("%d | ", r + 1);
-            for (int c = 0; c < SIZE; c++) {
+            for (int c = 0; c < FIELD_SIZE; c++) {
                 printf("%c ", array3[r][c]);
             }
             printf("|\n");
         }
         printf("\n");
     }
+
     system("pause");
     system("cls");
 
@@ -152,36 +162,32 @@ int main() {
     int hod = 1;
 
     while (popadaniya1 < vsego_palub2 && popadaniya2 < vsego_palub1) {
-
-        // ХОД ИГРОКА 1
         // ХОД ИГРОКА 1
         if (hod == 1) {
             printf("ХОД ИГРОКА 1! ВАШИ ВЫСТРЕЛЫ (X - попал, 0 - мимо):\n");
-            printf("    a b c d e f g h i\n");
+            printf("    а б в г д е ж з и\n");
             printf("  -------------------\n");
-            for (int i = 0; i < SIZE; i++) {
+            for (int i = 0; i < FIELD_SIZE; i++) {
                 printf("%d | ", i + 1);
-                for (int j = 0; j < SIZE; j++) {
+                for (int j = 0; j < FIELD_SIZE; j++) {
                     printf("%c ", array2[i][j]);
                 }
                 printf("|\n");
             }
 
             // Ввод координат выстрела
-            printf("\nКуда стреляем? (например a1): ");
+            printf("\nКуда стреляем? (например а1): ");
             scanf(" %c%d", &bukva, &stroka);
-            if (bukva >= 'A' && bukva <= 'I') bukva = bukva + 32;
-            stroka--;
-            stolbec = bukva - 'a';
 
+            stroka--;
+            stolbec = getColIndex(bukva);
             system("cls");
 
             // Проверка границ поля и повторного выстрела
-            if (stroka < 0 || stroka >= SIZE || stolbec < 0 || stolbec >= SIZE) {
+            if (stroka < 0 || stroka >= FIELD_SIZE || stolbec < 0 || stolbec >= FIELD_SIZE) {
                 printf("МИМО ПОЛЯ! Попробуйте еще раз.\n\n");
                 continue;
             }
-
             if (array2[stroka][stolbec] == 'X' || array2[stroka][stolbec] == '0') {
                 printf("Вы уже стреляли в эту клетку! Выберите другую.\n\n");
                 continue;
@@ -200,35 +206,32 @@ int main() {
                 hod = 2;
             }
         }
-
         // ХОД ИГРОКА 2
         else {
             printf("ХОД ИГРОКА 2! ВАШИ ВЫСТРЕЛЫ (X - попал, 0 - мимо):\n");
-            printf("    a b c d e f g h i\n");
+            printf("    а б в г д е ж з и\n");
             printf("  -------------------\n");
-            for (int i = 0; i < SIZE; i++) {
+            for (int i = 0; i < FIELD_SIZE; i++) {
                 printf("%d | ", i + 1);
-                for (int j = 0; j < SIZE; j++) {
+                for (int j = 0; j < FIELD_SIZE; j++) {
                     printf("%c ", array4[i][j]);
                 }
                 printf("|\n");
             }
 
             // Ввод координат выстрела
-            printf("\nКуда стреляем? (например a1): ");
+            printf("\nКуда стреляем? (например а1): ");
             scanf(" %c%d", &bukva, &stroka);
-            if (bukva >= 'A' && bukva <= 'I') bukva = bukva + 32;
-            stroka--;
-            stolbec = bukva - 'a';
 
+            stroka--;
+            stolbec = getColIndex(bukva);
             system("cls");
 
             // Проверка границ поля и повторного выстрела
-            if (stroka < 0 || stroka >= SIZE || stolbec < 0 || stolbec >= SIZE) {
+            if (stroka < 0 || stroka >= FIELD_SIZE || stolbec < 0 || stolbec >= FIELD_SIZE) {
                 printf("МИМО ПОЛЯ! Попробуйте еще раз.\n\n");
                 continue;
             }
-
             if (array4[stroka][stolbec] == 'X' || array4[stroka][stolbec] == '0') {
                 printf("Вы уже стреляли в эту клетку! Выберите другую.\n\n");
                 continue;
