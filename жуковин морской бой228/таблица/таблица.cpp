@@ -1,4 +1,6 @@
-﻿#include <stdio.h>
+﻿#define _CRT_SECURE_NO_WARNINGS // чтобы программа не ругалась на много scanf
+
+#include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 
